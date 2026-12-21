@@ -203,9 +203,9 @@ router.post('/calendar/bulk', canManageCalendar, wrap(async (req, res) => {
 router.post('/calendar/upload', canManageCalendar, limits.upload, pdf, wrap(async (req, res) => {
   if (!req.file) throw new HttpError(400, 'Choose a PDF to upload');
   if (req.file.buffer.subarray(0, 1024).indexOf('%PDF-') === -1) throw new HttpError(400, 'That file is not a PDF');
-  const { events, usedOcr } = await readCalendar(req.file.buffer);
+  const { events, unread, usedOcr } = await readCalendar(req.file.buffer);
   if (!events.length) throw new HttpError(422, 'No dated events were found. Dates should look like 08.04.2026 or 08-04-2026.');
-  res.json({ events, usedOcr });
+  res.json({ events, unread, usedOcr });
 }));
 
 // Clears every shared event.

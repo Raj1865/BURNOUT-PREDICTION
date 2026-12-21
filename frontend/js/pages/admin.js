@@ -1,4 +1,4 @@
-import { h, get, post, put, del, icon, iconButton, shell, pageHead, panel, segments, table, riskChip, typeChip, empty, failed, field, form, dialog, notice, options, toast, attempt, confirmDialog, NAMES, DEPARTMENTS, SEMESTERS, dateRange, plural, dayOf } from '../core.js';
+import { h, get, post, put, del, icon, iconButton, shell, pageHead, panel, segments, table, riskChip, typeChip, empty, failed, field, form, dialog, notice, options, toast, attempt, confirmDialog, NAMES, DEPARTMENTS, SEMESTERS, dateRange, plural, dayOf, fmt } from '../core.js';
 import { scoreChart } from '../charts.js';
 import { eventDialog } from '../eventDialog.js';
 
@@ -86,9 +86,10 @@ const importDialog = (done) => dialog('Import academic calendar', (close) => {
     data.append('calendar', el.querySelector('input[type=file]').files[0]);
     review(await post('/admin/calendar/upload', data));
   } }, h('p', null, 'Upload your university\'s academic calendar. Scanned pages work too, but can take up to a minute. You check the dates before anything is saved.'), field('PDF file', 'file', { type: 'file', accept: '.pdf' })));
-  const review = ({ events, usedOcr }) => {
+  const review = ({ events, unread, usedOcr }) => {
     const boxes = events.map((e, i) => h('input', { type: 'checkbox', checked: true, 'aria-label': `Include ${e.title}`, value: i }));
     slot.replaceChildren(h('div', { class: 'stack' }, usedOcr && notice('medium', 'This PDF was scanned, so the text was read from images. Check each title and date carefully.'),
+      unread.length > 0 && notice('medium', `No title could be read for ${unread.map((d) => fmt(d)).join(', ')}. Add ${unread.length === 1 ? 'it' : 'them'} by hand after this import.`),
       table([{ sr: 'Include' }, { label: 'Title' }, { label: 'Dates' }, { label: 'Type' }], events.map((e, i) => h('tr', null, h('td', null, boxes[i]), h('td', null, e.title), h('td', null, dateRange(e.startDate, e.endDate)), h('td', null, typeChip(e.type))))),
       form({ submit: 'Add selected events', cancel: pick, onsubmit: async () => {
         const chosen = events.filter((_, i) => boxes[i].checked);

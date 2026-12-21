@@ -88,3 +88,28 @@ test('unsafe or unusable uploads are refused', async () => {
   assert.equal((await send(student, '/api/grades/upload', 'file', 'just text', 'a.csv')).status, 400);
   assert.equal((await send(student, '/api/grades/upload', 'file', 'x', 'a.html')).status, 400);
 });
+
+test('calendar rows from a real scanned circular', () => {
+  const { parseEvents } = require('../backend/services/calendarPdf');
+  const { dayKey } = require('../backend/utils/dates');
+  const { events, unread } = parseEvents([
+    'VIT/VLR/Acad/2026/011 07-09-2026',
+    '05.10.2026 & 06.10.2026 | Monday & Tuesday Course wish list registration by students',
+    '07.03.2027 to 14.03.2027 | Sunday to Sunday Continuous Assessment Test — IT',
+    '10.03.2027 Wednesday Ramzan',
+    '26.03.2027 Friday Good Friday (No Instructional Day)',
+    '14.04.2027 Wednesday Tamil New Year’s Day/ Dr. B. R. Ambedkar Birthday', '(Holiday)',
+    '22.03.2027 Monday',
+    'e Last date for the upload of the assignments and project reports is 16-04-2027 (Friday).',
+    'e FAT schedule will be announced by CoE at the appropriate time.'
+  ]);
+  assert.deepEqual(events.map((e) => [dayKey(e.startDate), dayKey(e.endDate), e.type, e.title]), [
+    ['2026-10-05', '2026-10-06', 'registration', 'Course wish list registration by students'],
+    ['2027-03-07', '2027-03-14', 'exam', 'Continuous Assessment Test - II'],
+    ['2027-03-10', '2027-03-10', 'holiday', 'Ramzan'],
+    ['2027-03-26', '2027-03-26', 'holiday', 'Good Friday (No Instructional Day)'],
+    ['2027-04-14', '2027-04-14', 'holiday', "Tamil New Year's Day/ Dr. B. R. Ambedkar Birthday (Holiday)"],
+    ['2027-04-16', '2027-04-16', 'deadline', 'Last date for the upload of the assignments and project reports']
+  ]);
+  assert.deepEqual(unread.map(dayKey), ['2027-03-22']);
+});
