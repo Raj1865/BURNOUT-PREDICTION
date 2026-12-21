@@ -8,3 +8,6 @@ _original/
 coverage/
 .DS_Store
 .claude/
+
+# Sign-in details written by npm run sample-data
+sample-logins.txt

@@ -41,6 +41,10 @@ This opens the app at http://localhost:5000 with sample data in a temporary data
 
 Locked out? Run `npm run reset-password -- you@example.com`.
 
+## Sample data
+
+`npm run sample-data` adds one proctor, three students at low, medium and high risk, and the VIT Winter Semester 2026-27 calendar to the database in `.env`. Every person and mark is invented. Sign-in details are written to `sample-logins.txt`, which Git ignores. Run it again to restore the samples, or `npm run sample-data -- --remove` to delete only them.
+
 ## Deploy to Render
 
 1. Push this folder to a **private** GitHub repository.

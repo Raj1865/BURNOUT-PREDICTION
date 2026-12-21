@@ -12,6 +12,7 @@
     "start": "node backend/server.js",
     "dev": "node --watch backend/server.js",
     "demo": "node scripts/demo.js",
+    "sample-data": "node scripts/sample-data.js",
     "reset-password": "node scripts/reset-password.js",
     "test": "node --test --test-concurrency=4 \"tests/**/*.test.js\""
   },
