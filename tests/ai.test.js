@@ -59,3 +59,22 @@ test('AI calls are rate limited per student', async () => {
   for (let i = 0; i < 21; i += 1) codes.push((await http.post('/api/me/chat', { message: 'hi' })).status);
   assert.deepEqual([codes[19], codes[20]], [200, 429]);
 });
+
+test('a garbled answer is retried once', async () => {
+  const good = { recommendations: [{ title: 'Start early', priority: 'high', description: 'Begin with the lab.', steps: ['Open the brief', 'Write the parser'], timeline: 'This week' }] };
+  const answers = ['{"recommendations":["{title",":"]}', JSON.stringify(good)];
+  let asked = 0;
+  ai.setClient({ chat: { completions: { create: async () => ({ choices: [{ message: { content: answers[asked++] } }] }) } } });
+  const http = await app.signIn('student');
+  const { status, data } = await http.post('/api/me/advice');
+  assert.equal(status, 200);
+  assert.equal(asked, 2);
+  assert.equal(data.advice.recommendations[0].title, 'Start early');
+});
+
+test('weekdays in AI answers are corrected from the date', () => {
+  const fix = (text) => ai.fixWeekdays(text, '2026-12-22');
+  assert.equal(fix('Start Fri 28 Dec, finish Wed 3 Jan.'), 'Start Mon 28 Dec, finish Sun 3 Jan.');
+  assert.equal(fix('Wed 23 Dec – Thursday, 24 December'), 'Wed 23 Dec – Thu 24 Dec');
+  assert.equal(fix('Mon 31 Feb and 28 Dec stay as they are'), 'Mon 31 Feb and 28 Dec stay as they are');
+});
